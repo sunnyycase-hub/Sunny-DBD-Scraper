@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunny DBD Scraper — คู่มือการใช้ v1.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--border:#e2e8f0;--accent:#3b82f6;--accent2:#6366f1;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans Thai',sans-serif}
+.dark{--bg:#0f1117;--bg2:#171b26;--bg3:#1e2333;--border:#2a3045;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;overflow-y:auto;z-index:100}
+.main{margin-left:220px;padding:32px 40px;max-width:1100px}
+.logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.logo h1{font-size:15px;font-weight:700;color:var(--accent);line-height:1.3}
+.logo p{font-size:11px;color:var(--text3);margin-top:4px}
+.nav-section{padding:8px 20px 4px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 20px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--bg3)}
+.nav-item .icon{font-size:15px;width:18px;text-align:center}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.topbar h2{font-size:22px;font-weight:600}
+.btn-icon{background:var(--bg2);border:1px solid var(--border);color:var(--text2);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;transition:all .15s;font-family:var(--sans)}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:10px;background:var(--bg3);color:var(--text3);padding:2px 8px;border-radius:20px;font-weight:400}
+.step{display:flex;gap:16px;margin-bottom:20px}
+.step-num{width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text2)}
+.step-content h4{font-size:14px;font-weight:500;margin-bottom:6px}
+.step-content p{font-size:13px;color:var(--text2);line-height:1.7}
+.step-content a{color:var(--accent);text-decoration:none}
+.step-content a:hover{text-decoration:underline}
+.step-content ul{margin:8px 0 0 16px;font-size:13px;color:var(--text2);line-height:2.2}
+.code-block{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:8px}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.code-filename{font-family:var(--mono);font-size:12px;color:var(--text2)}
+.copy-btn{background:none;border:1px solid var(--border);color:var(--text3);padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;transition:all .15s;font-family:var(--sans)}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--green);color:var(--green)}
+.code-block pre{padding:16px;font-family:var(--mono);font-size:12px;line-height:1.7;overflow-x:auto;color:var(--text2);white-space:pre}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;margin-top:8px;font-family:var(--sans);transition:opacity .15s}
+.dl-btn:hover{opacity:.85}
+.config-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.form-group label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px}
+.form-group input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:7px;font-size:13px;font-family:var(--sans);transition:border-color .15s}
+.form-group input:focus{outline:none;border-color:var(--accent)}
+.form-group input::placeholder{color:var(--text3)}
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.link-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+.link-card-left h4{font-size:13px;font-weight:500}
+.link-card-left p{font-size:11px;color:var(--text3);margin-top:2px}
+.link-card a{font-size:11px;color:var(--accent);text-decoration:none;white-space:nowrap}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{padding:14px 0;font-size:13px;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q:hover{color:var(--accent)}
+.faq-arrow{transition:transform .2s;color:var(--text3)}
+.faq-a{font-size:13px;color:var(--text2);line-height:1.7;padding-bottom:14px;display:none}
+.faq-a code,.step-content code{font-family:var(--mono);font-size:11px;background:var(--bg3);padding:1px 5px;border-radius:3px}
+.faq-item.open .faq-arrow{transform:rotate(180deg)}
+.faq-item.open .faq-a{display:block}
+.option-row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.option-row:last-child{border-bottom:none}
+.option-num{width:28px;height:28px;min-width:28px;background:var(--bg3);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent)}
+.option-num.locked{color:var(--text3)}
+.option-info h4{font-size:13px;font-weight:500;margin-bottom:3px}
+.option-info p{font-size:12px;color:var(--text2);margin-bottom:6px}
+.option-badge{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px}
+.badge-green{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-blue{background:rgba(59,130,246,.15);color:var(--accent)}
+.result-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:11px;font-family:var(--mono);color:var(--text2);line-height:2}
+.result-box span.ok{color:var(--green)}
+.result-box span.ng{color:var(--red)}
+.result-box span.err{color:var(--yellow)}
+.section{display:none}
+.section.active{display:block}
+.file-tree{font-family:var(--mono);font-size:12px;color:var(--text2);line-height:2;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
+.file-tree .dir{color:var(--accent)}
+.file-tree .hi{color:var(--green)}
+.file-tree .cm{color:var(--text3)}
+.progress-wrap{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden;margin-top:10px}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .4s}
+/* checklist */
+.cl-item{border-bottom:1px solid var(--border)}
+.cl-item:last-child{border-bottom:none}
+.cl-header{display:flex;align-items:flex-start;gap:10px;padding:12px 0;cursor:pointer;user-select:none}
+.check-box{width:18px;height:18px;min-width:18px;border:2px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:2px;flex-shrink:0}
+.check-box.checked{background:var(--green);border-color:var(--green)}
+.check-box.checked::after{content:'✓';color:#fff;font-size:11px;font-weight:700}
+.cl-text{flex:1}
+.cl-label{font-size:13px;color:var(--text2)}
+.cl-hint{font-size:11px;color:var(--text3);margin-top:2px}
+.cl-item.done .cl-label{text-decoration:line-through;color:var(--text3)}
+.cl-arrow{font-size:11px;color:var(--text3);margin-top:4px;transition:transform .2s;flex-shrink:0}
+.cl-item.open .cl-arrow{transform:rotate(180deg)}
+.cl-detail{display:none;padding:0 0 12px 28px}
+.cl-item.open .cl-detail{display:block}
+.detail-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-size:12px;line-height:1.9;color:var(--text2)}
+.detail-box a{color:var(--accent);text-decoration:none}
+.detail-box a:hover{text-decoration:underline}
+.detail-box code{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px solid var(--border);padding:1px 5px;border-radius:3px}
+/* data table */
+.data-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.data-table th{background:var(--bg3);padding:10px 14px;text-align:left;font-size:12px;font-weight:600;border-bottom:2px solid var(--border)}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.data-table tr:last-child td{border-bottom:none}
+.col-label{font-family:var(--mono);font-size:11px;background:var(--bg3);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.col-badge{font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap}
+/* workflow */
+.wf-section-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin:20px 0 10px}
+.wf-section-label:first-child{margin-top:0}
+.wf-row{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+.wf-card{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px}
+.wf-card.blue{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.05)}
+.wf-card.grn{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.05)}
+.wf-num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.wf-num.nb{bickground:var(--accent)}
+.wf-num.ng{background:var(--green)}
+.wf-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.wf-desc{font-size:12px;color:var(--text2);line-height:1.6}
+.wf-badge{font-size:10px;padding:2px 7px;border-radius:10px;margin-top:8px;display:inline-block}
+.wf-arrow{display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text3);min-width:20px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}.main{margin-left:0;padding:20px}.config-form,.link-grid,.wf-row{flex-direction:column}.wf-arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <h1>Sunny DBD Scraper</h1>
+    <p>คู่มือการใช้ v1.0</p>
+  </div>
+  <div class="nav-section">เริ่มต้น</div>
+  <div class="nav-item active" onclick="go('overview',this)"><span class="icon">🏠</span> ภาพรวม</div>
+  <div class="nav-item" onclick="go('dataformat',this)"><span class="icon">📋</span> รูปแบบไฟล์ข้อมูล</div>
+  <div class="nav-item" onclick="go('install',this)"><span class="icon">⚙️</span> ขั้นตอนติดตั้ง</div>
+  <div class="nav-item" onclick="go('checklist',this)"><span class="icon">✅</span> Checklist</div>
+  <div class="nav-section">ตั้งค่า</div>
+  <div class="nav-item" onclick="go('config',this)"><span class="icon">🔧</span> Config Generator</div>
+  <div class="nav-item" onclick="go('links',this)"><span class="icon">🔗</span> ลิงก์ที่ต้องใช้</div>
+  <div class="nav-section">โค้ด</div>
+  <div class="nav-item" onclick="go('files',this)"><span class="icon">📁</span> โครงสร้างไฟล์</div>
+  <div class="nav-item" onclick="go('code',this)"><span class="icon">💻</span> โค้ดทุกไฟล์</div>
+  <div class="nav-section">อ้างอิง</div>
+  <div class="nav-item" onclick="go('options',this)"><span class="icon">🎛️</span> Option ทั้งหมด</div>
+  <div class="nav-item" onclick="go('workflow',this)"><span class="icon">🗺️</span> Workflow</div>
+  <div class="nav-item" onclick="go('faq',this)"><span class="icon">❓</span> FAQ & แก้ปัญหา</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">ภาพรวม</h2>
+    <button class="btn-icon" onclick="toggleTheme()" id="theme-btn">🌙 Dark</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="section active" id="section-overview">
+    <div class="card">
+      <h3>🚀 Sunny DBD Scraper คืออะไร</h3>
+      <p style="font-size:14px;color:var(--text2);line-height:1.8;">โปรแกรมดึงข้อมูลบริษัทจากระบบ <strong style="color:var(--text)">DBD DataWarehouse</strong> อัตโนมัติ รองรับทั้ง Google Sheet และไฟล์ในเครื่อง ดับเบิลคลิก <code style="font-family:var(--mono);font-size:12px;background:var(--bg3);padding:2px 6px;border-radius:4px;">run.bat</code> แล้วเลือก option ได้เลย</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;">
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;text-align:center;"><div style="font-size:24px;margin-bottom:6px;">📊</div><div style="font-size:13px;font-weight:500;">ดึงกรรมการ</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">ชื่อ นาย/นาง/นางสาว</div></div>
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;text-align:center;"><div style="font-size:24px;margin-bottom:6px;">💰</div><div style="font-size:13px;font-weight:500;">ทุนจดทะเบียน</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">จำนวนเงิน บาท</div></div>
+        <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:14px;text-align:center;"><div style="font-size:24px;margin-bottom:6px;">🔍</div><div style="font-size:13px;font-weight:500;color:var(--green);">เช็คสถานะ</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">สิทธิ์ของคุณ</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📦 สิ่งที่ต้องมีก่อนเริ่ม</h3>
+      <div class="option-row"><div class="option-num">1</div><div class="option-info"><h4>Node.js <span class="option-badge badge-blue">จำเป็น</span></h4><p>ดาวน์โหลดเวอร์ชัน LTS จาก nodejs.org ติดตั้งครั้งเดียว</p></div></div>
+      <div class="option-row"><div class="option-num">2</div><div class="option-info"><h4>credentials.json <span class="option-badge badge-blue">เฉพาะ Google Sheet</span></h4><p>ดาวน์โหลดจาก Google Cloud Console ทำครั้งเดียว</p></div></div>
+      <div class="option-row"><div class="option-num">3</div><div class="option-info"><h4>npm install <span class="option-badge badge-blue">ครั้งเดียว</span></h4><p>รันในโฟลเดอร์ dbd-scraper หนึ่งครั้งก็พอ</p></div></div>
+    </div>
+  </div>
+
+  <!-- DATA FORMAT -->
+  <div class="section" id="section-dataformat">
+    <div class="card">
+      <h3>📋 รูปแบบไฟล์ข้อมูล</h3>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">ก่อนเริ่มใช้งานต้องเตรียมไฟล์ให้ถูกต้องตามรูปแบบนี้ รองรับทั้ง <strong>Google Sheet</strong> และ <strong>Excel (.xlsx) / CSV</strong></p>
+      <table class="data-table">
+        <tr><th>Column</th><th>ชื่อ</th><th>ใส่โดย</th><th>รายละเอียด</th><th>ตัวอย่าง</th></tr>
+        <tr><td><span class="col-label">A</span></td><td>ลำดับ</td><td><span class="col-badge badge-blue">ผู้ใช้ใส่</span></td><td style="color:var(--text2);">ตัวเลขลำดับ 1, 2, 3...</td><td><span class="col-label">1</span></td></tr>
+        <tr><td><span class="col-label">B</span></td><td>เลขนิติบุคคล</td><td><span class="col-badge badge-blue">ผู้ใช้ใส่</span></td><td style="color:var(--text2);">ตัวเลข 13 หลัก ไม่ต้องมีขีด</td><td><span class="col-label">0105558106173</span></td></tr>
+        <tr><td><span class="col-label">C</span></td><td>รายชื่อกรรมการ</td><td><span class="col-badge badge-green">โปรแกรมกรอก</span></td><td style="color:var(--text3);font-style:italic;">option 1 และ 2 กรอกให้อัตโนมัติ</td><td><span class="col-label">1. นายจาง ซู่หัว</span></td></tr>
+        <tr><td><span class="col-label">D</span></td><td>ทุนจดทะเบียน</td><td><span class="col-badge badge-green">โปรแกรมกรอก</span></td><td style="color:var(--text3);font-style:italic;">option 1 กรอกให้อัตโนมัติ</td><td><span class="col-label">50,000,000.00 บาท</span></td></tr>
+        <tr><td><span class="col-label">E</span></td><td>สถานะบริษัท</td><td><span class="col-badge badge-green">โปรแกรมกรอก</span></td><td style="color:var(--text3);font-style:italic;">option 3 กรอกให้อัตโนมัติ</td><td><span class="col-label">ยังดำเนินกิจการอยู่</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>📌 ข้อควรรู้ก่อนเริ่ม</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;"><div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--accent);">✅ สิ่งที่ต้องทำเอง</div><ul style="font-size:12px;color:var(--text2);line-height:2;padding-left:16px;"><li>ใส่ข้อมูล column A (ลำดับ)</li><li>ใส่เลขนิติบุคคล column B</li><li>ตั้งค่า Sheet ID ใน config.json</li><li>แชร์ Sheet ให้ Service Account</li></ul></div>
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;"><div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--green);">🤖 โปรแกรมทำให้อัตโนมัติ</div><ul style="font-size:12px;color:var(--text2);line-height:2;padding-left:16px;"><li>กรอก column C (กรรมการ)</li><li>กรอก column D (ทุนจดทะเบียน)</li><li>กรอก column E (สถานะ)</li><li>Skip แถวที่มีข้อมูลแล้ว</li></ul></div>
+      </div>
+      <div style="margin-top:14px;padding:12px 14px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;font-size:12px;color:var(--text2);">⚠️ <strong>สำคัญ</strong> — row 1 ควรเป็น header เช่น ลำดับ | เลขนิติบุคคล | กรรมการ | ทุน | สถานะ และข้อมูลจริงเริ่มที่ row 2</div>
+    </div>
+  </div>
+
+  <!-- INSTALL -->
+  <div class="section" id="section-install">
+    <div class="card">
+      <h3>⚙️ ขั้นตอนติดตั้ง</h3>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>ติดตั้ง Node.js</h4>
+          <p>ไปที่ <a href="https://nodejs.org" target="_blank">https://nodejs.org</a> → ดาวน์โหลด <strong>LTS</strong> → ติดตั้งตามปกติ<br>ตรวจสอบด้วยคำสั่ง <code>node -v</code> ควรแสดงเวอร์ชัน เช่น v20.x.x</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>สร้างโฟลเดอร์และติดตั้ง package</h4>
+          <p>เปิด PowerShell แล้วพิมพ์คำสั่งด้านล่าง ทำครั้งเดียว:</p>
+          <div class="code-block"><div class="code-header"><span class="code-filename">PowerShell</span><button class="copy-btn" onclick="copyCode(this)">คัดลอก</button></div><pre>mkdir C:\Users\%USERNAME%\dbd-scraper
+cd C:\Users\%USERNAME%\dbd-scraper
+npm init -y
+npm install googleapis puppeteer xlsx</pre></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>ตั้งค่า Google Cloud (เฉพาะคนที่ใช้ Google Sheet)</h4>
+          <p>ถ้าใช้แค่ไฟล์ในเครื่อง (.xlsx / .csv) ข้ามขั้นตอนนี้ได้เลย</p><br>
+          <p><strong>3.1</strong> ไปที่ <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → กด "New Project" → ตั้งชื่อ → กด Create</p><br>
+          <p><strong>3.2</strong> เปิด API ที่จำเป็น 2 ตัว:</p>
+          <ul><li>ค้นหา <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank">Google Sheets API</a> → กด <strong>Enable</strong></li><li>ค้นหา <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank">Google Drive API</a> → กด <strong>Enable</strong></li></ul><br>
+          <p><strong>3.3</strong> สร้าง Service Account เพื่อดาวน์โหลด credentials.json:</p>
+          <ul><li>ไปที่ <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank">IAM &amp; Admin → Service Accounts</a></li><li>กด <strong>Create Service Account</strong> → ตั้งชื่อ → กด Create</li><li>กด <strong>Keys</strong> → <strong>Add Key</strong> → <strong>Create new key</strong> → เลือก <strong>JSON</strong> → กด Create</li><li>ไฟล์ดาวน์โหลดอัตโนมัติ → เปลี่ยนชื่อเป็น <code>credentials.json</code> → วางในโฟลเดอร์ dbd-scraper</li></ul><br>
+          <p><strong>3.4</strong> แชร์ Google Sheet ให้ Service Account:</p>
+          <ul><li>เปิด credentials.json ด้วย Notepad → หาบรรทัด <code>"client_email"</code> → คัดลอกอีเมล</li><li>เปิด Google Sheet → กด <strong>Share</strong> → วางอีเมลนั้น → สิทธิ์ <strong>Editor</strong> → กด Send</li></ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>สร้างไฟล์ทั้งหมดในโฟลเดอร์</h4>
+          <p>ไปที่หน้า <strong>โค้ดทุกไฟล์</strong> → กดดาวน์โหลด run.bat และ check-status.js → วางในโฟลเดอร์ dbd-scraper</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>ตั้งค่า config.json</h4>
+          <p>ไปที่หน้า <strong>Config Generator</strong> → กรอก Sheet ID และ Sheet Name → กดดาวน์โหลด → วางในโฟลเดอร์</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h4>ดับเบิลคลิก run.bat แล้วใช้งานได้เลย</h4>
+          <p>เลือก option 3 เพื่อเช็คสถานะบริษัท โปรแกรมจะดึงข้อมูลและบันทึกลง column E อัตโนมัติ</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="section" id="section-checklist">
+    <div class="card">
+      <h3>✅ Checklist ติดตั้ง
+        <span class="tag" id="check-progress">0/8 เสร็จแล้ว</span>
+        <button onclick="resetChecklist()" style="margin-left:auto;background:none;border:1px solid var(--border);color:var(--text3);padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;font-family:var(--sans);">รีเซ็ตทั้งหมด</button>
+      </h3>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      <div style="margin-top:16px;">
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">ติดตั้ง Node.js</div><div class="cl-hint">ตัวอย่าง: ดาวน์โหลดและรัน installer จาก nodejs.org</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. ไปที่ <a href="https://nodejs.org" target="_blank">https://nodejs.org</a><br>2. กดดาวน์โหลด <strong>LTS</strong> (ฝั่งซ้าย)<br>3. เปิดไฟล์ .msi ที่ดาวน์โหลด → กด Next จนเสร็จ<br>4. เปิด PowerShell พิมพ์ <code>node -v</code> ถ้าขึ้นเวอร์ชันแสดงว่าสำเร็จ</div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">สร้างโฟลเดอร์ dbd-scraper</div><div class="cl-hint">ตัวอย่าง: สร้างโฟลเดอร์ใหม่ผ่าน PowerShell</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. เปิด PowerShell (กด Win+X → Windows PowerShell)<br>2. พิมพ์ <code>mkdir C:\Users\%USERNAME%\dbd-scraper</code> แล้ว Enter<br>3. พิมพ์ <code>cd C:\Users\%USERNAME%\dbd-scraper</code> เพื่อเข้าโฟลเดอร์</div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">รัน npm install</div><div class="cl-hint">ตัวอย่าง: ติดตั้ง package ที่จำเป็นทั้งหมด</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. ใน PowerShell ให้อยู่ในโฟลเดอร์ dbd-scraper<br>2. พิมพ์ <code>npm init -y</code> แล้ว Enter<br>3. พิมพ์ <code>npm install googleapis puppeteer xlsx</code> แล้ว Enter<br>4. รอจนเสร็จ จะเห็นข้อความ "added xxx packages"</div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">สร้าง Google Cloud Project</div><div class="cl-hint">ตัวอย่าง: เข้า console แล้วสร้าง Project ใหม่</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. เปิด <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a><br>2. กดเมนู Project ด้านบน → กด <strong>New Project</strong><br>3. ตั้งชื่อ Project → กด <strong>Create</strong><br>4. รอสักครู่ระบบสร้าง Project ให้</div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">เปิด Google Sheets API และ Drive API</div><div class="cl-hint">ตัวอย่าง: ค้นหา API แล้วกด Enable ทั้ง 2 ตัว</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. ไปที่ <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank">Google Sheets API</a> → กด <strong>Enable</strong><br>2. ไปที่ <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank">Google Drive API</a> → กด <strong>Enable</strong><br>3. ปุ่มจะเปลี่ยนเป็น "Manage" แสดงว่าเปิดสำเร็จ</div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">ดาวน์โหลด credentials.json วางในโฟลเดอร์</div><div class="cl-hint">ตัวอย่าง: สร้าง Service Account แล้วดาวน์โหลด key เป็น JSON</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. ไปที่ <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank">IAM &amp; Admin → Service Accounts</a><br>2. กด <strong>Create Service Account</strong> → ตั้งชื่อ → กด Create<br>3. กดที่ Service Account ที่สร้าง → แท็บ <strong>Keys</strong> → <strong>Add Key</strong> → <strong>JSON</strong><br>4. ไฟล์ดาวน์โหลดอัตโนมัติ → เปลี่ยนชื่อเป็น <code>credentials.json</code><br>5. วางไฟล์ในโฟลเดอร์ <code>dbd-scraper</code></div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">แชร์ Google Sheet ให้ Service Account</div><div class="cl-hint">ตัวอย่าง: เปิด Sheet แล้ว Share ให้อีเมลจาก credentials.json</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. เปิดไฟล์ <code>credentials.json</code> ด้วย Notepad<br>2. หาบรรทัด <code>"client_email": "xxx@xxx.iam.gserviceaccount.com"</code> → คัดลอกอีเมล<br>3. เปิด Google Sheet → กดปุ่ม <strong>Share</strong> มุมบนขวา<br>4. วางอีเมลที่คัดลอก → เลือกสิทธิ์ <strong>Editor</strong> → กด <strong>Send</strong></div></div>
+        </div>
+
+        <div class="cl-item">
+          <div class="cl-header">
+            <div class="check-box" onclick="toggleCheck(this)"></div>
+            <div class="cl-text" onclick="toggleExpand(this.closest('.cl-item'))"><div class="cl-label">สร้างไฟล์ทั้งหมดในโฟลเดอร์</div><div class="cl-hint">ตัวอย่าง: ดาวน์โหลดโค้ดจากหน้า โค้ดทุกไฟล์ แล้ว save ลงโฟลเดอร์</div></div>
+            <div class="cl-arrow" onclick="toggleExpand(this.closest('.cl-item'))">▼</div>
+          </div>
+          <div class="cl-detail"><div class="detail-box">1. ไปที่หน้า <strong>Config Generator</strong> → กรอก Sheet ID และ Sheet Name → ดาวน์โหลด <code>config.json</code><br>2. ไปที่หน้า <strong>โค้ดทุกไฟล์</strong> → ดาวน์โหลด <code>run.bat</code> และ <code>check-status.js</code><br>3. วางไฟล์ทั้งหมดในโฟลเดอร์ <code>dbd-scraper</code><br>4. ดับเบิลคลิก <code>run.bat</code> → เลือก option 3 → เริ่มใช้งานได้เลย</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="section" id="section-config">
+    <div class="card">
+      <h3>🔧 Config Generator</h3>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">กรอกข้อมูลด้านล่าง → ได้โค้ด config.json พร้อมดาวน์โหลดทันที</p>
+      <div class="config-form">
+        <div class="form-group"><label>Sheet ID</label><input type="text" id="inp-sheet-id" placeholder="1P83WABl..." oninput="generateConfig()"></div>
+        <div class="form-group"><label>Sheet Name</label><input type="text" id="inp-sheet-name" placeholder="Sheet1" oninput="generateConfig()"></div>
+      </div>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:12px;">💡 หา Sheet ID จาก URL: docs.google.com/spreadsheets/d/<strong style="color:var(--accent);">[Sheet ID]</strong>/edit</p>
+      <div class="code-block"><div class="code-header"><span class="code-filename">config.json</span><button class="copy-btn" onclick="copyCode(this)">คัดลอก</button></div><pre id="config-preview">{
+  "SHEET_ID": "",
+  "SHEET_NAME": ""
+}</pre></div>
+      <a class="dl-btn" onclick="downloadConfig()">⬇️ ดาวน์โหลด config.json</a>
+    </div>
+  </div>
+
+  <!-- LINKS -->
+  <div class="section" id="section-links">
+    <div class="card">
+      <h3>🔗 ลิงก์ที่ต้องใช้ทั้งหมด</h3>
+      <div class="link-grid">
+        <div class="link-card"><div class="link-card-left"><h4>Node.js</h4><p>ดาวน์โหลด LTS</p></div><a href="https://nodejs.org" target="_blank">เปิดลิงก์ →</a></div>
+        <div class="link-card"><div class="link-card-left"><h4>Google Cloud Console</h4><p>จัดการ Project</p></div><a href="https://console.cloud.google.com" target="_blank">เปิดลิงก์ →</a></div>
+        <div class="link-card"><div class="link-card-left"><h4>Google Sheets API</h4><p>เปิดใช้งาน API</p></div><a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank">เปิดลิงก์ →</a></div>
+        <div class="link-card"><div class="link-card-left"><h4>Google Drive API</h4><p>เปิดใช้งาน API</p></div><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank">เปิดลิงก์ →</a></div>
+        <div class="link-card"><div class="link-card-left"><h4>Service Accounts</h4><p>สร้าง credentials.json</p></div><a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank">เปิดลิงก์ →</a></div>
+        <div class="link-card"><div class="link-card-left"><h4>DBD DataWarehouse</h4><p>แหล่งข้อมูลบริษัท</p></div><a href="https://datawarehouse.dbd.go.th" target="_blank">เปิดลิงก์ →</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILES -->
+  <div class="section" id="section-files">
+    <div class="card">
+      <h3>📁 โครงสร้างไฟล์</h3>
+      <div class="file-tree">
+<span class="dir">dbd-scraper/</span>
+├── <span class="hi">run.bat</span>              <span class="cm">← ดับเบิลคลิกตัวนี้เพื่อเริ่มใช้งาน</span>
+├── <span class="hi">config.json</span>          <span class="cm">← ตั้งค่า Sheet ID และ Sheet Name</span>
+├── <span class="hi">check-status.js</span>      <span class="cm">← option 3: เช็คสถานะบริษัท (สิทธิ์ของคุณ)</span>
+├── credentials.json     <span class="cm">← ดาวน์โหลดจาก Google Cloud</span>
+└── status.log           <span class="cm">← log อัตโนมัติ สร้างเองเมื่อรัน</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODE -->
+  <div class="section" id="section-code">
+    <div class="card">
+      <h3>📄 run.bat</h3>
+      <div class="code-block"><div class="code-header"><span class="code-filename">run.bat</span><button class="copy-btn" onclick="copyCode(this)">คัดลอก</button></div>
+<pre id="code-runbat">@echo off
+chcp 65001 >nul
+
+:menu
+cls
+echo ========================================
+echo   Sunny DBD Scraper
+echo ========================================
+echo.
+
+for /f "tokens=*" %%a in ('node -e "const c=require('./config.json');console.log('  Sheet ID  : '+c.SHEET_ID+'\n  Sheet Name: '+c.SHEET_NAME)"') do echo %%a
+
+echo.
+echo ----------------------------------------
+echo  0. ตั้งค่า Sheet ID และ Sheet Name
+echo  1. ดึง Directors + Capital
+echo  2. ดึงแค่ Directors อย่างเดียว
+echo  3. เช็คสถานะบริษัท
+echo  4. ค้นหาข้อมูลจากเลขนิติบุคคล
+echo  5. ออก
+echo ----------------------------------------
+echo.
+set /p choice=กรุณาเลือก (0-5): 
+
+if "%choice%"=="0" goto setconfig
+if "%choice%"=="1" goto nopermission
+if "%choice%"=="2" goto nopermission
+if "%choice%"=="3" node check-status.js & goto end
+if "%choice%"=="4" goto nopermission
+if "%choice%"=="5" exit
+goto menu
+
+:nopermission
+cls
+echo.
+echo.
+echo.
+echo   สิทธิ์ในระบบของคุณไม่อนุญาตให้ใช้งานแอปพลิเคชันหรือฟีเจอร์นั้นๆ
+echo.
+echo   !!! โปรดติดต่อผู้ดูแลระบบ
+echo.
+echo.
+pause
+goto menu
+
+:setconfig
+echo.
+set /p newid=Sheet ID (Enter=ไม่เปลี่ยน): 
+set /p newname=Sheet Name (Enter=ไม่เปลี่ยน): 
+node -e "const fs=require('fs');const c=require('./config.json');if('%newid%') c.SHEET_ID='%newid%';if('%newname%') c.SHEET_NAME='%newname%';fs.writeFileSync('./config.json',JSON.stringify(c,null,2));console.log('บันทึกแล้ว');"
+pause
+goto menu
+
+:end
+pause
+goto menu</pre></div>
+      <a class="dl-btn" onclick="downloadFile('run.bat',document.getElementById('code-runbat').textContent)">⬇️ ดาวน์โหลด</a>
+    </div>
+    <div class="card">
+      <h3>📄 check-status.js <span class="tag">สิทธิ์ของคุณ</span></h3>
+      <div class="code-block"><div class="code-header"><span class="code-filename">check-status.js</span><button class="copy-btn" onclick="copyCode(this)">คัดลอก</button></div>
+<pre id="code-status">const { google } = require("googleapis");
+const puppeteer = require("puppeteer");
+const fs = require("fs");
+const { SHEET_ID, SHEET_NAME } = require("./config.json");
+
+const STATUS_COL = "E";
+const MAX_RETRY = 5;
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function waitForStableContent(page, timeoutMs = 40000) {
+  const start = Date.now();
+  let prevText = "", stableCount = 0;
+  while (Date.now() - start < timeoutMs) {
+    const text = await page.evaluate(() => document.body.innerText);
+    if (/สถานะนิติบุคคล/.test(text)) {
+      if (text === prevText) { stableCount++; if (stableCount >= 2) return true; }
+      else stableCount = 0;
+      prevText = text;
+    }
+    await sleep(1000);
+  }
+  return false;
+}
+
+async function safeGoto(page, url) {
+  for (let i = 0; i < MAX_RETRY; i++) {
+    try {
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.waitForSelector("body");
+      const ok = await waitForStableContent(page, 40000);
+      if (ok) return true;
+      console.log(`⚠ retry ${i+1}/${MAX_RETRY}`);
+    } catch (err) {
+      console.log(`⚠ goto retry ${i+1}/${MAX_RETRY}: ${err.message}`);
+      await sleep(3000);
+    }
+  }
+  return false;
+}
+
+async function safeUpdate(sheets, range, value) {
+  for (let i = 0; i < MAX_RETRY; i++) {
+    try {
+      await sheets.spreadsheets.values.update({
+        spreadsheetId: SHEET_ID, range, valueInputOption: "RAW",
+        requestBody: { values: [[value]] }
+      });
+      return true;
+    } catch (err) { console.log(`⚠ Google retry ${i+1}/${MAX_RETRY}`); await sleep(3000); }
+  }
+  return false;
+}
+
+function extractStatus(text) {
+  const m = text.match(/สถานะนิติบุคคล\s*\n\s*([^\n]+)/i);
+  return m ? m[1].trim() : "ไม่พบสถานะ";
+}
+
+async function createBrowser() {
+  return await puppeteer.launch({ headless: "new", args: ["--disable-http2","--no-sandbox","--disable-setuid-sandbox"] });
+}
+
+function setupRequestBlocking(page) {
+  page.setRequestInterception(true);
+  page.on("request", req => ["image","font","media","stylesheet"].includes(req.resourceType()) ? req.abort() : req.continue());
+}
+
+async function main() {
+  const auth = new (require("googleapis").google.auth.GoogleAuth)({
+    keyFile: "credentials.json",
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"]
+  });
+  const sheets = require("googleapis").google.sheets({ version: "v4", auth: await auth.getClient() });
+  const rows = (await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `${SHEET_NAME}!B2:B` })).data.values || [];
+  const colE = (await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `${SHEET_NAME}!${STATUS_COL}2:${STATUS_COL}` })).data.values || [];
+  console.log("จำนวนแถว:", rows.length);
+  let browser = await createBrowser();
+  let page = await browser.newPage();
+  setupRequestBlocking(page);
+  for (let i = 0; i < rows.length; i++) {
+    const rowNo = i + 2;
+    const regNo = rows[i]?.[0];
+    if (!regNo) continue;
+    const eVal = colE[i]?.[0] || "";
+    if (eVal && !["ERROR","ERROR_GOTO","ไม่พบสถานะ"].includes(eVal)) { console.log(`[${rowNo}] Skip`); continue; }
+    if (i > 0 && i % 50 === 0) {
+      await browser.close(); browser = await createBrowser();
+      page = await browser.newPage(); setupRequestBlocking(page); console.log("♻ Browser Restart");
+    }
+    console.log(`\n[${rowNo}] Checking: ${regNo}`);
+    try {
+      const url = `https://datawarehouse.dbd.go.th/juristic/searchInfo?keyword=${regNo}`;
+      const ok = await safeGoto(page, url);
+      if (!ok) { await safeUpdate(sheets, `${SHEET_NAME}!${STATUS_COL}${rowNo}`, "ERROR_GOTO"); continue; }
+      const text = await page.$eval("body", el => el.innerText);
+      const status = extractStatus(text);
+      console.log("✔ Status:", status);
+      await safeUpdate(sheets, `${SHEET_NAME}!${STATUS_COL}${rowNo}`, status);
+      fs.appendFileSync("status.log", `${regNo} | ${status}\n`);
+      console.log("✔ Saved E");
+    } catch (err) {
+      console.log("❌", err.message);
+      await safeUpdate(sheets, `${SHEET_NAME}!${STATUS_COL}${rowNo}`, "ERROR");
+    }
+    await sleep(1500 + Math.random() * 2000);
+  }
+  await browser.close();
+  console.log("\nDONE ✔");
+}
+main();</pre></div>
+      <a class="dl-btn" onclick="downloadFile('check-status.js',document.getElementById('code-status').textContent)">⬇️ ดาวน์โหลด</a>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="section" id="section-options">
+    <div class="card">
+      <h3>🎛️ Option ทั้งหมดใน run.bat</h3>
+      <div class="option-row"><div class="option-num">0</div><div class="option-info"><h4>ตั้งค่า Sheet ID และ Sheet Name</h4><p>เปลี่ยน Google Sheet ที่ต้องการดึงข้อมูล</p><div class="result-box">ผลลัพธ์: บันทึก config.json ใหม่ทันที ไม่ต้องรีสตาร์ทโปรแกรม</div></div></div>
+      <div class="option-row"><div class="option-num locked">1</div><div class="option-info"><h4>ดึง Directors + Capital <span class="option-badge badge-red">ไม่มีสิทธิ์</span></h4><p>ดึงชื่อกรรมการและทุนจดทะเบียน บันทึกลง column C และ D</p><div class="result-box"><span class="err">⚠ สิทธิ์ในระบบของคุณไม่อนุญาต — โปรดติดต่อผู้ดูแลระบบ</span></div></div></div>
+      <div class="option-row"><div class="option-num locked">2</div><div class="option-info"><h4>ดึงแค่ Directors <span class="option-badge badge-red">ไม่มีสิทธิ์</span></h4><p>ดึงเฉพาะชื่อกรรมการ บันทึกลง column C</p><div class="result-box"><span class="err">⚠ สิทธิ์ในระบบของคุณไม่อนุญาต — โปรดติดต่อผู้ดูแลระบบ</span></div></div></div>
+      <div class="option-row"><div class="option-num">3</div><div class="option-info"><h4>เช็คสถานะบริษัท <span class="option-badge badge-green">ใช้งานได้</span></h4><p>ตรวจสอบสถานะทุกแถวใน column B บันทึกผลลง column E อัตโนมัติ</p><div class="result-box">ผลลัพธ์ใน column E:<br><span class="ok">✓ ยังดำเนินกิจการอยู่</span> — บริษัทยังเปิดดำเนินการ<br><span class="ng">✗ เลิก</span> — บริษัทเลิกกิจการแล้ว<br><span class="ng">✗ ร้าง</span> — บริษัทถูกขีดชื่อออกจากทะเบียน<br><span class="err">⚠ ERROR_GOTO</span> — โหลดหน้าเว็บไม่สำเร็จ จะลองใหม่ครั้งหน้า<br><span class="err">⚠ ไม่พบสถานะ</span> — ไม่พบข้อมูลในหน้า DBD</div></div></div>
+      <div class="option-row"><div class="option-num locked">4</div><div class="option-info"><h4>ค้นหาจากเลขนิติบุคคล <span class="option-badge badge-red">ไม่มีสิทธิ์</span></h4><p>พิมพ์เลขเองเพื่อดูข้อมูลทันที รองรับหลายเลขคั่นด้วย ,</p><div class="result-box"><span class="err">⚠ สิทธิ์ในระบบของคุณไม่อนุญาต — โปรดติดต่อผู้ดูแลระบบ</span></div></div></div>
+      <div class="option-row"><div class="option-num">5</div><div class="option-info"><h4>ออกจากโปรแกรม</h4><p>ปิดหน้าต่าง run.bat</p></div></div>
+    </div>
+  </div>
+
+  <!-- WORKFLOW -->
+  <div class="section" id="section-workflow">
+    <div class="card">
+      <h3>🗺️ Workflow การติดตั้งและใช้งาน</h3>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:20px;">ทำตามลำดับนี้ครั้งแรกครั้งเดียว หลังจากนั้นแค่ดับเบิลคลิก run.bat แล้วเลือก option 3</p>
+
+      <div class="wf-section-label">ขั้นเตรียมการ — ทำครั้งเดียวต่อเครื่อง</div>
+      <div class="wf-row">
+        <div class="wf-card blue"><div class="wf-num nb">1</div><div class="wf-title">ติดตั้ง Node.js</div><div class="wf-desc">ดาวน์โหลด LTS จาก nodejs.org แล้วรัน installer ตรวจสอบด้วย <code style="font-family:var(--mono);font-size:10px;background:var(--bg2);padding:1px 4px;border-radius:3px;">node -v</code></div><div class="wf-badge badge-blue">ครั้งเดียวต่อเครื่อง</div></div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-card blue"><div class="wf-num nb">2</div><div class="wf-title">สร้างโฟลเดอร์ + npm install</div><div class="wf-desc">mkdir dbd-scraper แล้วรัน<br>npm install googleapis puppeteer xlsx</div><div class="wf-badge badge-blue">ครั้งเดียวต่อเครื่อง</div></div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-card blue"><div class="wf-num nb">3</div><div class="wf-title">ตั้งค่า Google Cloud</div><div class="wf-desc">สร้าง Project → เปิด Sheets API + Drive API → สร้าง Service Account → ดาวน์โหลด credentials.json</div><div class="wf-badge badge-blue">ครั้งเดียวต่อคน</div></div>
+      </div>
+
+      <div class="wf-section-label">ขั้นตั้งค่าไฟล์ — ทำครั้งเดียว</div>
+      <div class="wf-row">
+        <div class="wf-card blue"><div class="wf-num nb">4</div><div class="wf-title">แชร์ Google Sheet</div><div class="wf-desc">คัดลอก client_email จาก credentials.json แล้ว Share Sheet สิทธิ์ Editor</div><div class="wf-badge badge-blue">ครั้งเดียวต่อ Sheet</div></div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-card blue"><div class="wf-num nb">5</div><div class="wf-title">ดาวน์โหลดไฟล์โปรแกรม</div><div class="wf-desc">ดาวน์โหลด run.bat และ check-status.js จากหน้า โค้ดทุกไฟล์ วางในโฟลเดอร์</div><div class="wf-badge badge-blue">ครั้งเดียว</div></div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-card blue"><div class="wf-num nb">6</div><div class="wf-title">สร้าง config.json</div><div class="wf-desc">ใช้ Config Generator ใส่ Sheet ID และ Sheet Name แล้วดาวน์โหลดวางในโฟลเดอร์</div><div class="wf-badge" style="background:rgba(34,197,94,.15);color:var(--green);">เปลี่ยนได้ตลอด</div></div>
+      </div>
+
+      <div class="wf-section-label">ขั้นใช้งานจริง — ทำทุกครั้ง</div>
+      <div class="wf-row">
+        <div class="wf-card grn"><div class="wf-num ng">7</div><div class="wf-title">เตรียมข้อมูลใน Sheet</div><div class="wf-desc">ใส่ลำดับใน column A และเลขนิติบุคคล 13 หลักใน column B ตั้งแต่ row 2 เป็นต้นไป</div><div class="wf-badge badge-green">ผู้ใช้ทำเอง</div></div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-card grn"><div class="wf-num ng">8</div><div class="wf-title">ดับเบิลคลิก run.bat</div><div class="wf-desc">เลือก option 3 กด Enter แล้วรอโปรแกรมทำงานอัตโนมัติ</div><div class="wf-badge badge-green">ทำทุกครั้ง</div></div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-card grn"><div class="wf-num ng">9</div><div class="wf-title">ดูผลลัพธ์ใน Sheet</div><div class="wf-desc">เปิด Google Sheet ดูสถานะใน column E เช่น "ยังดำเนินกิจการอยู่" หรือ "เลิก"</div><div class="wf-badge badge-green">อัตโนมัติ</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section" id="section-faq">
+    <div class="card">
+      <h3>❓ FAQ & แก้ปัญหา</h3>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">หา Sheet ID ได้จากไหน? <span class="faq-arrow">▼</span></div><div class="faq-a">ดูจาก URL ของ Google Sheet:<br><code>https://docs.google.com/spreadsheets/d/<strong>[Sheet ID อยู่ตรงนี้]</strong>/edit</code><br>คัดลอกส่วนที่อยู่ระหว่าง <code>/d/</code> และ <code>/edit</code></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">credentials.json วางไว้ที่ไหน? <span class="faq-arrow">▼</span></div><div class="faq-a">วางในโฟลเดอร์ <code>dbd-scraper</code> เดียวกับ <code>run.bat</code> และ <code>check-status.js</code></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Error: Cannot find module 'googleapis' <span class="faq-arrow">▼</span></div><div class="faq-a">ยังไม่ได้รัน npm install ให้เปิด PowerShell ในโฟลเดอร์แล้วพิมพ์:<br><code>npm install googleapis puppeteer xlsx</code></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Error: PERMISSION_DENIED <span class="faq-arrow">▼</span></div><div class="faq-a">ยังไม่ได้แชร์ Google Sheet ให้ Service Account เปิด credentials.json หา <code>client_email</code> แล้วแชร์ Sheet สิทธิ์ Editor</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">ขึ้นข้อความ "สิทธิ์ในระบบของคุณไม่อนุญาต" <span class="faq-arrow">▼</span></div><div class="faq-a">option ที่เลือกไม่ได้รับอนุญาต ใช้งานได้เฉพาะ option 3 เท่านั้น กรุณาติดต่อผู้ดูแลระบบเพื่อขอเพิ่มสิทธิ์</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Navigation timeout exceeded <span class="faq-arrow">▼</span></div><div class="faq-a">อินเทอร์เน็ตช้าหรือเว็บ DBD ไม่ตอบสนอง โปรแกรมจะ retry อัตโนมัติ แถวนั้นจะถูก mark เป็น <code>ERROR_GOTO</code> และประมวลผลใหม่ครั้งหน้า</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">column E แสดง "ไม่พบสถานะ" <span class="faq-arrow">▼</span></div><div class="faq-a">หน้าเว็บโหลดช้าเกินไป โปรแกรมจะ retry อัตโนมัติ 3 รอบ ถ้ายังไม่พบอาจเป็นเลขนิติบุคคลที่ไม่มีในระบบ DBD</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const titles={overview:'ภาพรวม',dataformat:'รูปแบบไฟล์ข้อมูล',install:'ขั้นตอนติดตั้ง',checklist:'Checklist',config:'Config Generator',links:'ลิงก์ที่ต้องใช้',files:'โครงสร้างไฟล์',code:'โค้ดทุกไฟล์',options:'Option ทั้งหมด',workflow:'Workflow',faq:'FAQ & แก้ปัญหา'};
+function go(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent=titles[id]||id;
+}
+function copyCode(btn){
+  const pre=btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(()=>{
+    btn.textContent='✓ คัดลอกแล้ว';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='คัดลอก';btn.classList.remove('copied');},2000);
+  });
+}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('theme-btn').textContent=document.body.classList.contains('dark')?'☀️ Light':'🌙 Dark';
+}
+function toggleCheck(box){
+  box.classList.toggle('checked');
+  box.closest('.cl-item').classList.toggle('done',box.classList.contains('checked'));
+  updateProgress();
+}
+function toggleExpand(item){
+  item.classList.toggle('open');
+}
+function updateProgress(){
+  const total=document.querySelectorAll('.cl-item').length;
+  const done=document.querySelectorAll('.check-box.checked').length;
+  document.getElementById('check-progress').textContent=done+'/'+total+' เสร็จแล้ว';
+  document.getElementById('progress-bar').style.width=(done/total*100)+'%';
+}
+function resetChecklist(){
+  document.querySelectorAll('.check-box').forEach(b=>b.classList.remove('checked'));
+  document.querySelectorAll('.cl-item').forEach(i=>{i.classList.remove('done','open');});
+  updateProgress();
+}
+function toggleFaq(el){el.parentElement.classList.toggle('open');}
+function generateConfig(){
+  const id=document.getElementById('inp-sheet-id').value||'';
+  const name=document.getElementById('inp-sheet-name').value||'';
+  document.getElementById('config-preview').textContent='{\n  "SHEET_ID": "'+id+'",\n  "SHEET_NAME": "'+name+'"\n}';
+}
+function downloadConfig(){downloadFile('config.json',document.getElementById('config-preview').textContent);}
+function downloadFile(fn,content){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+  a.download=fn;a.click();
+}
+</script>
+</body>
+</html>
